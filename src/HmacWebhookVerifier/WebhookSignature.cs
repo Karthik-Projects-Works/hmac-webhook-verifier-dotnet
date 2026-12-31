@@ -18,7 +18,7 @@ public sealed record WebhookVerificationResult(WebhookVerificationStatus Status,
 }
 
 /// <summary>
-/// Constant-time HMAC-SHA256 webhook signing and verification with timestamp replay protection.
+/// Constant-time HMAC-SHA256 webhook signing and verification with a timestamp freshness window. The verifier does not deduplicate requests.
 /// Header format: "t=&lt;unix_seconds&gt;,v1=&lt;lowercase_hex_hmac&gt;"
 /// Signed payload: "&lt;unix_seconds&gt;.&lt;raw_utf8_body&gt;"
 /// </summary>

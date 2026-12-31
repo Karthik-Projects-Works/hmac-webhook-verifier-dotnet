@@ -1,10 +1,10 @@
-# HMAC Webhook Verifier (.NET 8)
+# HMAC Webhook Verifier (.NET 10 LTS)
 
 [![.NET CI](https://github.com/Karthik-Projects-Works/hmac-webhook-verifier-dotnet/actions/workflows/ci.yml/badge.svg)](https://github.com/Karthik-Projects-Works/hmac-webhook-verifier-dotnet/actions/workflows/ci.yml)
-[![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![.NET 10 LTS](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-A small, zero-dependency **.NET 8** library for **HMAC-SHA256 webhook signing and verification** with constant-time comparison and timestamp replay-attack protection, plus a bounded **exponential backoff** retry helper.
+A small, zero-dependency **.NET 10 LTS** library for **HMAC-SHA256 webhook signing and verification** with constant-time comparison and a configurable timestamp freshness window, plus a bounded **exponential backoff** retry helper.
 
 > Original open-source reference library by **Karthik T** ([karthik-dotnet.vercel.app](https://karthik-dotnet.vercel.app) · [LinkedIn](https://www.linkedin.com/in/karthik-t-82b8b492/)).
 
@@ -52,6 +52,8 @@ TimeSpan wait = ExponentialBackoff.ComputeDelay(
 
 ## Run Tests
 
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) before running:
+
 ```bash
 dotnet test tests/HmacWebhookVerifier.Tests/HmacWebhookVerifier.Tests.csproj
 ```
@@ -59,8 +61,11 @@ dotnet test tests/HmacWebhookVerifier.Tests/HmacWebhookVerifier.Tests.csproj
 ## Security Notes
 - Always verify against the **raw UTF-8 request body** before deserializing JSON.
 - Always compare digests in **constant time** (`CryptographicOperations.FixedTimeEquals`).
-- Reject timestamps outside a short replay window (e.g., 5 minutes).
+- Reject timestamps outside a short freshness window (e.g., 5 minutes), and keep clocks synchronized.
+- **Replay limitation:** The verifier is stateless. It rejects timestamps outside the configured window, but an authentic request can be replayed within that window. For non-idempotent operations, validate the signature first, then deduplicate using a signed event ID, or an appropriate durable idempotency key, before applying side effects.
 - Store webhook secrets in environment variables or a secret manager—never in source control.
+
+For vulnerability reports, see [SECURITY.md](SECURITY.md). For development steps, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 MIT © [Karthik T](https://github.com/Karthik-Projects-Works)
