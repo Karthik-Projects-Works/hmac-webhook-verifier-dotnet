@@ -23,6 +23,17 @@ public class WebhookSignatureTests
     }
 
     [Fact]
+    public void Verify_AcceptsRepeatedAuthenticRequestInsideWindow()
+    {
+        var timestamp = FixedNow.ToUnixTimeSeconds();
+        var header = WebhookSignature.BuildHeader(Secret, timestamp, Body);
+
+        // Freshness is not deduplication: both checks succeed while the request is current.
+        Assert.True(WebhookSignature.Verify(Secret, header, Body, FiveMinutes, FixedNow).IsValid);
+        Assert.True(WebhookSignature.Verify(Secret, header, Body, FiveMinutes, FixedNow.AddSeconds(1)).IsValid);
+    }
+
+    [Fact]
     public void Verify_AcceptsUppercaseHexSignature()
     {
         var ts = FixedNow.ToUnixTimeSeconds();
